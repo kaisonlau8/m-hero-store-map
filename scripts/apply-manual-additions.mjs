@@ -3,26 +3,26 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { buildMapDocument } from "./lib/build-map.mjs";
-import { applyManualSpec } from "./import-snapshot.mjs";
+import { applyManualSpecs, loadManualAdditionSpecs } from "./lib/manual-specs.mjs";
 import { readCoverageWorkbook, writeCoverageWorkbook } from "./lib/workbook.mjs";
 
 const workbookPath = fileURLToPath(new URL("../data/source/售后网点省市覆盖.xlsx", import.meta.url));
 const centersPath = fileURLToPath(new URL("../data/geo/city-centers.json", import.meta.url));
 const outputPath = fileURLToPath(new URL("../assets/stores.json", import.meta.url));
 const reportPath = fileURLToPath(new URL("../data/source/import-report.json", import.meta.url));
-const manualPath = fileURLToPath(new URL("../data/source/manual-additions/2026-11-19-second-network-cities.json", import.meta.url));
+const manualDir = fileURLToPath(new URL("../data/source/manual-additions", import.meta.url));
 
 async function main() {
   const workbook = await readCoverageWorkbook(workbookPath);
-  const manualSpec = JSON.parse(await fs.readFile(manualPath, "utf8"));
+  const specs = await loadManualAdditionSpecs(manualDir);
   const centers = JSON.parse(await fs.readFile(centersPath, "utf8")).centers;
-  const applied = applyManualSpec(workbook.stores, workbook.geography, {
+  const applied = applyManualSpecs(workbook.stores, workbook.geography, {
     sourceTime: workbook.summary.sourceTime,
     sourceLabel: path.basename(workbookPath),
     firstView: workbook.summary.firstView,
     secondView: workbook.summary.secondView,
     sourceNote: workbook.summary.sourceNote,
-  }, manualSpec);
+  }, specs);
   if (applied.errors.length) {
     console.error(JSON.stringify({ errors: applied.errors }, null, 2));
     process.exitCode = 1;
@@ -42,7 +42,8 @@ async function main() {
     counts: map.document.counts,
     errors: [],
     warnings: applied.notes,
-    manualAdditions: applied.additions.map((store) => ({
+    addedThisRun: applied.additions.map((store) => store.recordId),
+    manualAdditions: applied.stores.filter((store) => String(store.recordId).startsWith("local-manual:")).map((store) => ({
       recordId: store.recordId,
       code: store.code,
       name: store.name,
@@ -58,7 +59,7 @@ async function main() {
   };
   await writeCoverageWorkbook(workbookPath, {
     stores: applied.stores,
-    geography: workbook.geography,
+    geography: applied.geography,
     provinceCustomers: workbook.provinceCustomers,
     sourceMeta: applied.sourceMeta,
   });
@@ -67,6 +68,7 @@ async function main() {
   console.log(JSON.stringify({
     counts: map.document.counts,
     added: applied.additions.length,
+    specs: specs.map((spec) => ({ id: spec.id, fileName: spec.fileName, cities: spec.cities.length })),
     duplicates: report.duplicateDisplayNames,
   }, null, 2));
 }

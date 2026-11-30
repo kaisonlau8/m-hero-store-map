@@ -79,6 +79,7 @@ export function buildSummary(stores, geography, provinceCustomers) {
   }
   const covered = annotated.filter((row) => row.hasStore === "有");
   const countyLevel = covered.filter((row) => row.level.includes("省直辖县级"));
+  const higherLevels = new Set(["直辖市", "地级市", "自治州", "地区", "盟"]);
   const provinceRows = provinceOrder.map((province) => {
     const rows = annotated.filter((row) => row.province === province);
     const provinceStores = stores.filter((store) => store.province === province);
@@ -99,7 +100,7 @@ export function buildSummary(stores, geography, provinceCustomers) {
     firstCities: new Set(stores.filter((store) => store.network === "一网").map((store) => `${store.province}\0${store.city}`)).size,
     secondCities: new Set(stores.filter((store) => store.network === "二网").map((store) => `${store.province}\0${store.city}`)).size,
     coveredCities: covered.length,
-    higherCities: covered.length - countyLevel.length,
+    higherCities: covered.filter((row) => higherLevels.has(row.level)).length,
     countyLevelCities: countyLevel.length,
     countyLevelNames: countyLevel.map((row) => `${row.province}${row.city}`),
     overlapCities: covered.filter((row) => row.network === "一网+二网").map((row) => `${row.province}${row.city}`),

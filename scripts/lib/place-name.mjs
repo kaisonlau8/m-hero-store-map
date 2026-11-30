@@ -189,7 +189,7 @@ export function buildSecondNetworkName(input = {}) {
   if (MISSING_DISTRICT.has(district)) {
     const level = String(input.level ?? "");
     const cityShort = shortenAdminName(city);
-    const cityOnlyLevels = new Set(["地级市", "自治州", "盟", "地区", "省直辖县级市", "省直辖县级"]);
+    const cityOnlyLevels = new Set(["地级市", "自治州", "盟", "地区", "省直辖县级市", "省直辖县级", "县级市"]);
     if (cityOnlyLevels.has(level) && cityShort.length >= 2) {
       return {
         ...fields,

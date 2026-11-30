@@ -13,18 +13,20 @@ const workbook = await readCoverageWorkbook(new URL("../data/source/售后网点
 const contactPattern = /1[3-9]\d{9}|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
 
 test("发布的地图与 Excel 一致，且不含电话或邮箱", () => {
-  assert.equal(map.counts.total, 186);
+  assert.equal(map.counts.total, 201);
   assert.equal(map.counts.firstNetwork, 114);
-  assert.equal(map.counts.secondNetwork, 72);
-  assert.equal(map.stores.length, 186);
-  assert.equal(workbook.stores.length, 186);
-  assert.equal(workbook.summary.total, 186);
+  assert.equal(map.counts.secondNetwork, 87);
+  assert.equal(map.counts.cities, 174);
+  assert.equal(map.counts.provinces, 31);
+  assert.equal(map.stores.length, 201);
+  assert.equal(workbook.stores.length, 201);
+  assert.equal(workbook.summary.total, 201);
   assert.equal(workbook.summary.firstNetwork, 114);
-  assert.equal(workbook.summary.secondNetwork, 72);
-  assert.equal(new Set(map.stores.map((store) => store.recordId)).size, 186);
-  assert.equal(new Set(map.stores.map((store) => store.id)).size, 186);
+  assert.equal(workbook.summary.secondNetwork, 87);
+  assert.equal(new Set(map.stores.map((store) => store.recordId)).size, 201);
+  assert.equal(new Set(map.stores.map((store) => store.id)).size, 201);
   assert.equal(new Set(map.stores.map((store) => store.code).filter(Boolean)).size, 171);
-  assert.equal(map.stores.filter((store) => store.code === "").length, 15);
+  assert.equal(map.stores.filter((store) => store.code === "").length, 30);
   assert.equal(map.sourceNote.includes("用户手工新增"), true);
   assert.equal(map.generatedAt, "2026-11-19T11:45:35+08:00");
   assert.equal(map.sourceNote.includes("只更新 3 条二网"), true);
@@ -91,7 +93,7 @@ test("二网展示名覆盖用户例子和特殊行政区，异常记录单独�
 });
 
 test("全国省市客户数保持原值，门店名单改用同一展示名", () => {
-  assert.equal(workbook.geography.length, 369);
+  assert.equal(workbook.geography.length, 370);
   assert.equal(workbook.geography.find((row) => row.city === "伊犁哈萨克自治州").customers, "225");
   assert.equal(workbook.geography.find((row) => row.city === "伊犁哈萨克自治州").secondNames, "猛士伊犁伊宁授权店");
   assert.equal(workbook.geography.find((row) => row.city === "盐城市").secondNames, "猛士盐城亭湖授权店");
@@ -119,4 +121,60 @@ test("从 Excel 重建地图与已发布 JSON 相同", () => {
   });
   assert.deepEqual(rebuilt.errors, []);
   assert.deepEqual(rebuilt.document, map);
+});
+
+test("2026-11-30 手工新增 15 条二网：命名、省份和昌都原店保持不变", () => {
+  const expected = new Map([
+    ["舟山市", { name: "猛士舟山授权店", province: "浙江省", region: "华东区" }],
+    ["衢州市", { name: "猛士衢州授权店", province: "浙江省", region: "华东区" }],
+    ["朝阳市", { name: "猛士朝阳授权店", province: "辽宁省", region: "华北区" }],
+    ["都匀市", { name: "猛士都匀授权店", province: "贵州省", region: "西南区" }],
+    ["山南市", { name: "猛士山南授权店", province: "西藏自治区", region: "西南区" }],
+    ["昌都市", { name: "猛士昌都授权店", province: "西藏自治区", region: "西南区" }],
+    ["那曲市", { name: "猛士那曲授权店", province: "西藏自治区", region: "西南区" }],
+    ["周口市", { name: "猛士周口授权店", province: "河南省", region: "华中1区" }],
+    ["信阳市", { name: "猛士信阳授权店", province: "河南省", region: "华中1区" }],
+    ["焦作市", { name: "猛士焦作授权店", province: "河南省", region: "华中1区" }],
+    ["南阳市", { name: "猛士南阳授权店", province: "河南省", region: "华中1区" }],
+    ["江门市", { name: "猛士江门授权店", province: "广东省", region: "华南区" }],
+    ["珠海市", { name: "猛士珠海授权店", province: "广东省", region: "华南区" }],
+    ["柳州市", { name: "猛士柳州授权店", province: "广西壮族自治区", region: "华南区" }],
+    ["邢台市", { name: "猛士邢台授权店", province: "河北省", region: "西北区" }],
+  ]);
+  const added = map.stores.filter((store) => String(store.recordId).startsWith("local-manual:20261130:"));
+  assert.equal(added.length, 15);
+  for (const store of added) {
+    const expect = expected.get(store.city);
+    assert.ok(expect, store.city);
+    assert.equal(store.name, expect.name);
+    assert.equal(store.province, expect.province);
+    assert.equal(store.region, expect.region);
+    assert.equal(store.network, "二网");
+    assert.equal(store.district, "");
+    assert.equal(store.code, "");
+    assert.equal(store.address, "");
+    assert.equal(store.fullName, "");
+    assert.equal(store.dataSource, "用户手工新增，未同步飞书");
+    assert.equal(store.coordinateLevel, "city-center");
+    assert.deepEqual([store.lng, store.lat], centers.centers[store.city]);
+  }
+  const chaoyang = added.find((store) => store.city === "朝阳市");
+  assert.equal(chaoyang.province, "辽宁省");
+  assert.equal(map.stores.filter((store) => store.city === "朝阳市").length, 1);
+  assert.equal(map.stores.some((store) => store.city === "朝阳市" && store.province === "北京市"), false);
+
+  const changdu = map.stores.filter((store) => store.city === "昌都市");
+  assert.equal(changdu.length, 2);
+  assert.equal(changdu.find((store) => store.code === "MSFWWD116").name, "猛士昌都贡觉授权店");
+  assert.equal(changdu.find((store) => store.recordId === "local-manual:20261130:昌都市").name, "猛士昌都授权店");
+
+  const duyun = workbook.geography.find((row) => row.city === "都匀市");
+  assert.equal(duyun.province, "贵州省");
+  assert.equal(duyun.level, "县级市");
+  assert.equal(duyun.customers, "");
+  assert.equal(duyun.hasStore, "有");
+  assert.equal(duyun.secondNames, "猛士都匀授权店");
+  assert.equal(map.sourceNote.includes("2026-11-30"), true);
+  assert.equal(map.sourceNote.includes("两批共 30 条"), true);
+  assert.equal(map.generatedAt, "2026-11-19T11:45:35+08:00");
 });
