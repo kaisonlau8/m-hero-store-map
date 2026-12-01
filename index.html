@@ -4,15 +4,21 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>猛士售后服务网络地图</title>
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href="./assets/brand/favicon.ico" />
+    <link rel="stylesheet" href="./assets/boardui-tokens.css" />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
     <main class="app-shell">
       <section class="map-section" aria-label="猛士售后服务网络地图">
         <header class="topbar">
-          <div>
-            <h1>猛士售后服务网络地图</h1>
-            <p id="sourceText">正在加载门店清单...</p>
+          <div class="map-brand">
+            <img src="./assets/brand/logo-blue.png" srcset="./assets/brand/logo-blue@2x.png 2x" alt="猛士" height="28" />
+            <div>
+              <h1>猛士售后服务网络地图</h1>
+              <p id="sourceText">正在加载门店清单...</p>
+            </div>
           </div>
           <div class="legend" aria-label="图例">
             <span><i class="legend-dot first"></i>一网</span>
@@ -71,7 +77,10 @@
           <span class="empty-text">鼠标移到大头钉或列表项上查看详情。</span>
         </section>
 
-        <div id="storeList" class="store-list" aria-label="门店列表"></div>
+        <div class="boardui-scroll store-list-wrap">
+          <div id="storeList" class="boardui-scroll-viewport store-list" aria-label="门店列表"></div>
+          <div class="boardui-scroll-edge" aria-hidden="true"><span></span></div>
+        </div>
       </aside>
     </main>
 
