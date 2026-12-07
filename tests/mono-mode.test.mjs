@@ -18,17 +18,15 @@ test("地图工具栏提供单色模式开关", () => {
 
 test("单色模式覆盖点位、图例和侧栏色标", () => {
   assert.match(css, /html\.mono-mode\s*\{[^}]*--network-second:\s*var\(--network-first\)/);
-  for (const selector of [
-    "html.mono-mode .pin.first::before",
-    "html.mono-mode .pin.second::before",
-    "html.mono-mode .legend-dot.first",
-    "html.mono-mode .legend-dot.second",
-  ]) {
-    assert.ok(css.includes(selector), `样式应包含 ${selector}`);
+  for (const network of ["first", "second"]) {
+    const color = `var\\(--network-${network}\\)`;
+    assert.match(css, new RegExp(`\\.pin\\.${network}::before\\s*\\{\\s*background:\\s*${color}`));
+    assert.match(css, new RegExp(`\\.legend-dot\\.${network}\\s*\\{\\s*background:\\s*${color}`));
+    assert.match(css, new RegExp(`\\.badge\\.${network}\\s*\\{\\s*--badge-color:\\s*${color}`));
   }
   assert.match(
     css,
-    /html\.mono-mode \.badge\.first,[\s\S]*?html\.mono-mode \.badge\.second\s*\{[^}]*background:\s*var\(--color-status-cyan-background\)/,
+    /\.badge\.first,\s*\.badge\.second\s*\{[^}]*background:\s*[^;]*var\(--badge-color\);?[^}]*\bcolor:\s*[^;]*var\(--badge-color\)/,
   );
 });
 

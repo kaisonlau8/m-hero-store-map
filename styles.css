@@ -1,7 +1,11 @@
 :root {
-  --network-first: var(--color-chart-1-active);
-  --network-second: var(--color-accent-600);
+  --network-first: color-mix(in srgb, var(--color-chart-1-active) 65%, var(--color-neutral-700));
+  --network-second: color-mix(in srgb, var(--color-chart-9) 65%, var(--color-neutral-700));
   --panel-surface: var(--color-neutral-50);
+}
+
+html.mono-mode {
+  --network-second: var(--network-first);
 }
 
 * {
@@ -321,7 +325,7 @@ h1 {
 }
 
 .pin.active::before {
-  box-shadow: 0 0 0 1.5px var(--color-blue-950), var(--shadow-md);
+  box-shadow: 0 0 0 1.5px var(--color-neutral-700), var(--shadow-md);
 }
 
 .side-panel {
@@ -473,32 +477,17 @@ h2 {
 }
 
 .badge.first {
-  background: var(--color-status-cyan-background);
-  color: var(--color-status-cyan-text);
+  --badge-color: var(--network-first);
 }
 
 .badge.second {
-  background: var(--color-status-blue-background);
-  color: var(--color-status-blue-text);
+  --badge-color: var(--network-second);
 }
 
-/* 单色模式：二网沿用一网青绿色，点位与图例不再用双色区分 */
-html.mono-mode {
-  --network-second: var(--network-first);
-}
-
-html.mono-mode .pin.first::before,
-html.mono-mode .pin.second::before,
-html.mono-mode .legend-dot.first,
-html.mono-mode .legend-dot.second {
-  background: var(--network-first);
-}
-
-/* 单色模式下侧栏网络色标也统一为一网色标样式 */
-html.mono-mode .badge.first,
-html.mono-mode .badge.second {
-  background: var(--color-status-cyan-background);
-  color: var(--color-status-cyan-text);
+.badge.first,
+.badge.second {
+  background: color-mix(in srgb, var(--badge-color) 12%, var(--color-white));
+  color: color-mix(in srgb, var(--badge-color) 70%, var(--color-neutral-950));
 }
 
 .badge.neutral {
