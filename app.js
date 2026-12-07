@@ -3,6 +3,7 @@ const MAP_HEIGHT = 900;
 const MAP_PADDING = 34;
 const MIN_SCALE = 0.18;
 const MAX_SCALE = 3.2;
+const MONO_MODE_STORAGE_KEY = "mhero-map-mono-mode";
 
 const state = {
   data: null,
@@ -17,6 +18,7 @@ const state = {
   activePointers: new Map(),
   gestureStart: null,
   userAdjustedView: false,
+  monoMode: false,
 };
 
 const els = {
@@ -39,6 +41,7 @@ const els = {
   zoomIn: document.querySelector("#zoomIn"),
   zoomOut: document.querySelector("#zoomOut"),
   resetView: document.querySelector("#resetView"),
+  monoToggle: document.querySelector("#monoToggle"),
 };
 
 function walkCoordinates(value, visitor) {
@@ -505,6 +508,32 @@ function updateGestureStart() {
   };
 }
 
+function readMonoModePreference() {
+  try {
+    return localStorage.getItem(MONO_MODE_STORAGE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function setMonoMode(enabled, { persist = true } = {}) {
+  state.monoMode = enabled;
+  document.documentElement.classList.toggle("mono-mode", enabled);
+  els.monoToggle.setAttribute("aria-pressed", String(enabled));
+
+  if (!persist) return;
+  try {
+    localStorage.setItem(MONO_MODE_STORAGE_KEY, enabled ? "1" : "0");
+  } catch {
+    // 隐私模式或存储不可用时忽略，开关仍可在当前页面使用
+  }
+}
+
+function bindMonoMode() {
+  els.monoToggle.addEventListener("click", () => setMonoMode(!state.monoMode));
+  setMonoMode(readMonoModePreference(), { persist: false });
+}
+
 function bindControls() {
   els.search.addEventListener("input", applyFilters);
   els.first.addEventListener("change", applyFilters);
@@ -534,6 +563,8 @@ async function boot() {
   bindControls();
   bindTooltipDismissal();
 }
+
+bindMonoMode();
 
 boot().catch((error) => {
   els.sourceText.textContent = "门店数据加载失败";

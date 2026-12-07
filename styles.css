@@ -1,6 +1,7 @@
 :root {
   --network-first: var(--color-chart-1-active);
   --network-second: var(--color-accent-600);
+  --panel-surface: var(--color-neutral-50);
 }
 
 * {
@@ -62,6 +63,11 @@ input {
 
 .map-brand img { display: block; width: auto; flex: none; }
 
+.map-brand > div {
+  padding-left: 14px;
+  border-left: 1px solid var(--color-separator-border);
+}
+
 h1,
 h2,
 p {
@@ -82,6 +88,10 @@ h1 {
   display: flex;
   align-items: center;
   gap: 12px;
+  padding: 6px 12px;
+  border: 1px solid var(--color-separator-border);
+  border-radius: var(--radius-full);
+  background: var(--panel-surface);
   white-space: nowrap;
   color: var(--color-text-secondary);
   font: var(--type-body-2);
@@ -95,8 +105,8 @@ h1 {
 }
 
 .legend-dot {
-  width: 12px;
-  height: 12px;
+  width: 9px;
+  height: 9px;
   border-radius: var(--radius-full);
 }
 
@@ -112,8 +122,9 @@ h1 {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 24px;
-  background: var(--color-background-primary-default);
+  flex-wrap: wrap;
+  padding: 10px 24px;
+  background: var(--panel-surface);
   border-bottom: 1px solid var(--color-separator-border);
   z-index: 3;
 }
@@ -141,6 +152,34 @@ h1 {
 
 .map-toolbar button:active { background: var(--color-background-primary-active); }
 
+#monoToggle {
+  margin-left: auto;
+  padding: 0 14px;
+}
+
+#monoToggle::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, var(--network-first) 50%, var(--network-second) 50%);
+}
+
+#monoToggle[aria-pressed="true"] {
+  border-color: var(--color-border-focus-ring);
+  background: var(--color-button-ghost-background);
+  color: var(--color-button-ghost-foreground);
+}
+
+@media (hover: hover) {
+  #monoToggle[aria-pressed="true"]:hover {
+    border-color: var(--color-border-focus-ring);
+    background: var(--color-button-ghost-hover);
+  }
+}
+
 #zoomRange {
   min-width: 120px;
   width: 180px;
@@ -159,11 +198,11 @@ h1 {
   touch-action: none;
   overscroll-behavior: contain;
   user-select: none;
-  background:
-    linear-gradient(90deg, var(--color-separator-border) 1px, transparent 1px),
-    linear-gradient(var(--color-separator-border) 1px, transparent 1px),
-    var(--color-background-secondary-default);
-  background-size: 40px 40px;
+  background-color: var(--color-blue-50);
+  background-image:
+    radial-gradient(circle, rgb(28 57 142 / 12%) 1px, transparent 1px),
+    linear-gradient(145deg, var(--color-neutral-100), transparent 75%);
+  background-size: 24px 24px, cover;
 }
 
 .map-viewport.dragging {
@@ -191,13 +230,13 @@ h1 {
 
 .province {
   fill: var(--color-background-primary-default);
-  stroke: var(--color-chart-cursor);
-  stroke-width: 1.05;
+  stroke: color-mix(in srgb, var(--color-chart-cursor) 70%, var(--color-blue-300));
+  stroke-width: 0.85;
   vector-effect: non-scaling-stroke;
 }
 
-.province:nth-child(even) {
-  fill: var(--color-pill-tab-blue-selected-background);
+.province:nth-of-type(even) {
+  fill: color-mix(in srgb, var(--color-white) 65%, var(--color-blue-50));
 }
 
 .boundary-line {
@@ -209,7 +248,7 @@ h1 {
 }
 
 .province-label {
-  fill: var(--color-text-secondary);
+  fill: var(--color-neutral-600);
   font: var(--type-caption-1-semibold);
   text-anchor: middle;
   pointer-events: none;
@@ -246,14 +285,14 @@ h1 {
   border-radius: 50% 50% 50% 0;
   transform: rotate(-45deg);
   border: 2px solid var(--color-white);
-  box-shadow: var(--shadow-md);
+  box-shadow: 0 2px 4px rgb(22 36 86 / 24%);
 }
 
 .pin::after {
   content: "";
   position: absolute;
-  left: 8px;
-  top: 7px;
+  left: 9px;
+  top: 9px;
   width: 4px;
   height: 4px;
   border-radius: var(--radius-full);
@@ -269,14 +308,20 @@ h1 {
 }
 
 .pin:hover,
+.pin:focus-visible,
 .pin.active {
   z-index: 20;
 }
 
 .pin:hover::before,
+.pin:focus-visible::before,
 .pin.active::before {
   transform: rotate(-45deg) scale(1.18);
   box-shadow: var(--shadow-lg);
+}
+
+.pin.active::before {
+  box-shadow: 0 0 0 1.5px var(--color-blue-950), var(--shadow-md);
 }
 
 .side-panel {
@@ -285,10 +330,10 @@ h1 {
   gap: 16px;
   height: 100vh;
   min-width: 0;
-  padding: 24px;
+  padding: 20px;
   border-left: 1px solid var(--color-separator-border);
-  background: var(--color-background-primary-default);
-  overflow: hidden;
+  background: var(--panel-surface);
+  overflow-y: auto;
 }
 
 .panel-header {
@@ -312,15 +357,19 @@ h2 {
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  padding: 14px 0;
+  border-radius: var(--radius-2xl);
+  background: linear-gradient(110deg, var(--color-blue-950), var(--color-blue-900));
+  box-shadow: var(--shadow-sm);
   flex: 0 0 auto;
 }
 
 .stats-grid div {
-  padding: 12px;
-  border: 1px solid var(--color-border-button-default);
-  border-radius: var(--radius-2xl);
-  background: var(--color-background-secondary-default);
+  padding-inline: 16px;
+}
+
+.stats-grid div + div {
+  border-left: 1px solid rgb(255 255 255 / 20%);
 }
 
 .stats-grid strong,
@@ -330,13 +379,13 @@ h2 {
 
 .stats-grid strong {
   font: var(--type-title-1);
-  color: var(--color-button-ghost-foreground);
+  color: var(--color-white);
   font-variant-numeric: tabular-nums;
 }
 
 .stats-grid span {
   margin-top: 4px;
-  color: var(--color-text-secondary);
+  color: var(--color-blue-100);
   font: var(--type-caption-1);
 }
 
@@ -350,7 +399,7 @@ h2 {
 
 .search-box input {
   width: 100%;
-  height: 36px;
+  height: 40px;
   border: 1px solid var(--color-border-button-default);
   border-radius: var(--radius-2lg);
   padding: 0 12px;
@@ -376,7 +425,13 @@ h2 {
   padding: 10px 12px;
   border: 1px solid var(--color-border-button-default);
   border-radius: var(--radius-2lg);
-  background: var(--color-background-secondary-default);
+  background: var(--color-background-primary-default);
+  cursor: pointer;
+}
+
+.filter-row label:has(input:checked) {
+  background: var(--color-blue-50);
+  border-color: var(--color-blue-200);
 }
 
 .filter-row input {
@@ -385,11 +440,12 @@ h2 {
 
 .selected-store {
   flex: 0 0 auto;
-  min-height: 122px;
+  min-height: 84px;
   padding: 16px;
   border: 1px solid var(--color-status-blue-background);
-  border-radius: var(--radius-2-5xl);
-  background: var(--color-pill-tab-blue-selected-background);
+  border-inline-start: 3px solid var(--color-blue-600);
+  border-radius: var(--radius-xl);
+  background: linear-gradient(110deg, var(--color-blue-50), var(--color-white));
   overflow: visible;
 }
 
@@ -426,6 +482,25 @@ h2 {
   color: var(--color-status-blue-text);
 }
 
+/* 单色模式：二网沿用一网青绿色，点位与图例不再用双色区分 */
+html.mono-mode {
+  --network-second: var(--network-first);
+}
+
+html.mono-mode .pin.first::before,
+html.mono-mode .pin.second::before,
+html.mono-mode .legend-dot.first,
+html.mono-mode .legend-dot.second {
+  background: var(--network-first);
+}
+
+/* 单色模式下侧栏网络色标也统一为一网色标样式 */
+html.mono-mode .badge.first,
+html.mono-mode .badge.second {
+  background: var(--color-status-cyan-background);
+  color: var(--color-status-cyan-text);
+}
+
 .badge.neutral {
   background: var(--color-badge-neutral-background);
   color: var(--color-text-primary);
@@ -446,15 +521,19 @@ h2 {
 
 .store-list-wrap {
   flex: 1 1 auto;
-  min-height: 0;
+  min-height: 140px;
+  --boardui-scroll-surface: var(--panel-surface);
 }
 
 .store-list {
   display: grid;
+  align-content: start;
   gap: 8px;
   height: 100%;
   min-height: 0;
-  padding-right: 2px;
+  padding: 2px 4px 4px 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-chart-cursor) transparent;
   overflow: auto;
 }
 
@@ -462,9 +541,9 @@ h2 {
   display: block;
   width: 100%;
   text-align: left;
-  padding: 12px;
+  padding: 14px;
   border: 1px solid var(--color-border-button-default);
-  border-radius: var(--radius-2xl);
+  border-radius: var(--radius-xl);
   background: var(--color-background-primary-default);
   box-shadow: var(--shadow-card);
   color: inherit;
@@ -481,7 +560,8 @@ h2 {
   }
 }
 .store-card.active {
-  border-color: var(--color-status-blue-background);
+  border-color: var(--color-blue-300);
+  box-shadow: inset 3px 0 var(--color-blue-600);
   background: var(--color-pill-tab-blue-selected-background);
 }
 
@@ -513,6 +593,11 @@ h2 {
     border-left: 0;
     border-top: 1px solid var(--color-separator-border);
   }
+
+  .store-list {
+    height: auto;
+    max-height: 65vh;
+  }
 }
 
 @media (max-width: 640px) {
@@ -530,8 +615,9 @@ h2 {
   .search-box input { font-size: var(--text-headline); }
 
   #zoomRange {
-    min-width: 0;
-    width: 100%;
+    flex: 1 1 96px;
+    min-width: 96px;
+    width: auto;
   }
 
   .side-panel {
