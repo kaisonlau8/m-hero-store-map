@@ -195,6 +195,7 @@ h1 {
 }
 
 .map-viewport {
+  --map-land: color-mix(in srgb, var(--color-neutral-200) 65%, #e5d6ba);
   position: relative;
   min-height: 0;
   overflow: hidden;
@@ -202,11 +203,9 @@ h1 {
   touch-action: none;
   overscroll-behavior: contain;
   user-select: none;
-  background-color: var(--color-blue-50);
-  background-image:
-    radial-gradient(circle, rgb(28 57 142 / 12%) 1px, transparent 1px),
-    linear-gradient(145deg, var(--color-neutral-100), transparent 75%);
-  background-size: 24px 24px, cover;
+  background-color: color-mix(in srgb, var(--color-neutral-300) 45%, var(--color-blue-100));
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--color-neutral-500) 16%, transparent) 1px, transparent 1px);
+  background-size: 24px 24px;
 }
 
 .map-viewport.dragging {
@@ -233,14 +232,19 @@ h1 {
 }
 
 .province {
-  fill: var(--color-background-primary-default);
-  stroke: color-mix(in srgb, var(--color-chart-cursor) 70%, var(--color-blue-300));
-  stroke-width: 0.85;
+  fill: var(--map-land);
+  stroke: var(--color-neutral-400);
+  stroke-width: 1;
+  stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }
 
 .province:nth-of-type(even) {
-  fill: color-mix(in srgb, var(--color-white) 65%, var(--color-blue-50));
+  fill: color-mix(in srgb, var(--map-land) 65%, var(--color-neutral-300));
+}
+
+.province:nth-of-type(3n) {
+  fill: color-mix(in srgb, var(--map-land) 70%, var(--color-neutral-100));
 }
 
 .boundary-line {
@@ -248,6 +252,7 @@ h1 {
   stroke: var(--color-foreground-icon-secondary);
   stroke-width: 1.2;
   stroke-dasharray: 5 5;
+  stroke-linecap: round;
   vector-effect: non-scaling-stroke;
 }
 
@@ -257,8 +262,8 @@ h1 {
   text-anchor: middle;
   pointer-events: none;
   paint-order: stroke;
-  stroke: var(--color-background-full);
-  stroke-width: 3px;
+  stroke: color-mix(in srgb, var(--map-land) 60%, var(--color-neutral-100));
+  stroke-width: 2px;
   stroke-linejoin: round;
 }
 
